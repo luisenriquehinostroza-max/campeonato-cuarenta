@@ -38,7 +38,7 @@ Es una página estática (HTML + JS, sin compilar) publicada con GitHub Pages. L
 ## Uso el día del campeonato
 
 1. Comparte la URL; cada pareja se inscribe en **Inscribir pareja**.
-2. El sábado, en **Admin**, pulsa **▶ Start**. Se sortean los cuadros.
+2. El sábado, en **Admin**, pulsa **▶ Start**. Se sortean los grupos de 4.
 3. En **Grupos**, el admin escribe el puntaje de cada juego (0 a 40) y pulsa *Guardar*.
 4. Si llegan parejas tarde, se inscriben normalmente; en **Admin** se asignan al azar o se mueven a mano.
 5. Cuando todos los grupos tengan ganador, en **Admin** se sortea la **fase final** y los resultados se cargan en **Final**.
