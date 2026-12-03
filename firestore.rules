@@ -1,0 +1,47 @@
+rules_version = '2';
+// Reglas de seguridad de Firestore para el Campeonato de Cuarenta.
+// ANTES DE PUBLICARLAS: cambia TU_CORREO@gmail.com por el correo de Google del administrador principal.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && email() in ['TU_CORREO@gmail.com']; }
+    function isAdmin() {
+      return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(email())));
+    }
+    function registrationOpen() {
+      return !exists(/databases/$(database)/documents/config/main)
+        || get(/databases/$(database)/documents/config/main).data.get('registrationOpen', true) == true;
+    }
+    function okText(v) { return v is string && v.size() > 0 && v.size() <= 40; }
+
+    // Todos pueden ver; solo los administradores cambian.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /brackets/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Cualquiera puede inscribir una pareja (sin cuadro asignado); solo admins editan o borran.
+    match /teams/{id} {
+      allow read: if true;
+      allow create: if registrationOpen()
+        && request.resource.data.keys().hasOnly(['name', 'player1', 'player2', 'bracketId', 'createdAt'])
+        && okText(request.resource.data.name)
+        && okText(request.resource.data.player1)
+        && okText(request.resource.data.player2)
+        && request.resource.data.bracketId == null
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // Lista de administradores (el id del documento es el correo en minúsculas).
+    match /admins/{adminEmail} {
+      allow read: if isAdmin() || (signedIn() && email() == adminEmail);
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campeonato de Cuarenta</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1><span class="logo">40</span> <span id="title">Campeonato de Cuarenta</span></h1>
+      <p id="status" class="status">Cargando…</p>
+    </div>
+    <nav class="wrap">
+      <button data-tab="cuadros">Cuadros</button>
+      <button data-tab="inscribir">Inscribir pareja</button>
+      <button data-tab="parejas">Parejas</button>
+      <button data-tab="admin">Admin</button>
+    </nav>
+  </header>
+  <div id="demo" class="demo" hidden>Modo demo: los datos se guardan solo en este navegador. Configura Firebase para compartirlos (ver README).</div>
+  <main id="view" class="wrap"></main>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
