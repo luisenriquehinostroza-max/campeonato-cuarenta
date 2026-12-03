@@ -57,3 +57,7 @@ abre la URL con `?demo` al final.
 | `app.js` | Interfaz |
 | `firestore.rules` | Quién puede leer/escribir |
 | `test/tournament.test.mjs` | Pruebas de grupos, desempates y fase final (`node test/tournament.test.mjs`) |
+
+## Créditos
+
+Bandera de Quito: [Wikimedia Commons, "Flag of Quito.svg"](https://commons.wikimedia.org/wiki/File:Flag_of_Quito.svg), dominio público.
