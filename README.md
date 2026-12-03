@@ -8,7 +8,8 @@ App web para gestionar un campeonato privado de **Cuarenta** por parejas.
   la de mejor diferencia de tantos y luego la de más tantos a favor. Si aun así hay empate, el admin elige quién pasa.
 - **Fase final**: los ganadores de grupo se sortean en **eliminación simple** (semifinales y final; si no son
   potencia de 2, algunas parejas pasan directo).
-- **Resultados**: los admins registran el puntaje de cada juego (de **0 a 40** cada pareja; no hay empates).
+- **Resultados**: cada juego se juega **al mejor de 3 mesas**. Los admins registran solo el puntaje de la
+  **última mesa** (la que definió al ganador), de **0 a 40** por pareja. Ese puntaje es el que cuenta para los tantos.
 - **Atrasados**: pueden inscribirse después del Start y quedan "en espera". El admin las asigna al azar
   (primero completa los grupos de menos de 4, luego arma grupos nuevos) o las mueve a mano.
   Lo estándar son 4 parejas, pero el admin puede dejar grupos de **3 o 5**.
@@ -39,7 +40,7 @@ Es una página estática (HTML + JS, sin compilar) publicada con GitHub Pages. L
 
 1. Comparte la URL; cada pareja se inscribe en **Inscribir pareja**.
 2. El sábado, en **Admin**, pulsa **▶ Start**. Se sortean los grupos de 4.
-3. En **Grupos**, el admin escribe el puntaje de cada juego (0 a 40) y pulsa *Guardar*.
+3. En **Grupos**, el admin escribe el puntaje de la última mesa de cada juego (0 a 40) y pulsa *Guardar*.
 4. Si llegan parejas tarde, se inscriben normalmente; en **Admin** se asignan al azar o se mueven a mano.
 5. Cuando todos los grupos tengan ganador, en **Admin** se sortea la **fase final** y los resultados se cargan en **Final**.
 

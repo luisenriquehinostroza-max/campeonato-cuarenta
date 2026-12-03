@@ -90,6 +90,7 @@ function statusLine() {
 function scoreForm(attrs, a, b, map, current) {
   const va = current ? current[a] : '', vb = current ? current[b] : '';
   return `<form class="score" ${attrs}>
+    <p class="hint">Puntaje de la última mesa (serie al mejor de 3)</p>
     <label>${esc(map[a]?.name)}<input type="number" name="sa" min="0" max="${MAX_SCORE}" step="1" inputmode="numeric" value="${va}" required></label>
     <span class="vs">–</span>
     <label>${esc(map[b]?.name)}<input type="number" name="sb" min="0" max="${MAX_SCORE}" step="1" inputmode="numeric" value="${vb}" required></label>
@@ -121,7 +122,7 @@ function viewGroups() {
       <div class="big">${data.teams.length}</div>
       <p>${data.teams.length === 1 ? 'pareja inscrita' : 'parejas inscritas'}</p>
       <h2>Los grupos se sortean el sábado</h2>
-      <p class="muted">Grupos de 4 parejas al azar. Todos contra todos; pasa 1 por grupo a semifinales y final.</p>
+      <p class="muted">Grupos de 4 parejas al azar. Todos contra todos, cada juego al mejor de 3 mesas; pasa 1 por grupo a semifinales y final.</p>
       <button class="primary" data-go="inscribir">Inscribir mi pareja</button>
     </section>`;
   }
@@ -418,8 +419,8 @@ document.addEventListener('submit', (e) => {
   }
   if (f.classList.contains('score')) {
     const sa = Number(f.sa.value), sb = Number(f.sb.value);
-    if (!validScore(sa) || !validScore(sb)) return toast(`Los puntajes van de 0 a ${MAX_SCORE}.`, true);
-    if (sa === sb) return toast('No puede haber empate: una pareja tiene que ganar.', true);
+    if (!validScore(sa) || !validScore(sb)) return toast(`El puntaje de la mesa va de 0 a ${MAX_SCORE}.`, true);
+    if (sa === sb) return toast('No puede haber empate: anota la última mesa, la que definió al ganador.', true);
     f.querySelectorAll('input').forEach((i) => i.blur());
     const { b, key, a, bb } = f.dataset;
     return run(() => store.setScore(b, key, { [a]: sa, [bb]: sb }), 'Resultado guardado');
