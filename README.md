@@ -1,17 +1,18 @@
 # Campeonato de Cuarenta 🃏
 
-App web para gestionar un campeonato privado de **Cuarenta** por parejas, en **eliminación doble**.
+App web para gestionar un campeonato privado de **Cuarenta** por parejas.
 
-- **Todos** pueden ver los cuadros, las partidas por jugar y el estado de cada pareja.
-- **Los jugadores** inscriben su pareja (nombre + 2 jugadores).
-- **Solo los administradores** dan Start, registran quién ganó cada partida y pueden deshacer un resultado.
-- Al dar **Start** (el sábado) las parejas inscritas se sortean **al azar** en un cuadro de eliminación doble.
-  Los "byes" (cuando el número de parejas no es potencia de 2) también se reparten por sorteo.
-- Las inscripciones **siguen abiertas** después del Start. Con las parejas que lleguen tarde, el admin sortea un
-  **cuadro adicional**, también en eliminación doble.
-- Si hay más de un cuadro, los ganadores de cada cuadro juegan la **Final de campeones** (eliminación doble).
-- Eliminación doble: una pareja queda fuera con **2 derrotas**. La gran final tiene desempate si gana la pareja
-  que viene del cuadro de perdedores.
+**Formato**
+- **Fase de grupos**: al dar **Start** (el sábado) las parejas inscritas se sortean **al azar en grupos de 4**.
+  Dentro de cada grupo juegan **todos contra todos** y **pasa 1 pareja**: la de más juegos ganados; si empatan,
+  la de mejor diferencia de tantos y luego la de más tantos a favor. Si aun así hay empate, el admin elige quién pasa.
+- **Fase final**: los ganadores de grupo se sortean en **eliminación simple** (semifinales y final; si no son
+  potencia de 2, algunas parejas pasan directo).
+- **Resultados**: los admins registran el puntaje de cada juego (de **0 a 40** cada pareja; no hay empates).
+- **Atrasados**: pueden inscribirse después del Start y quedan "en espera". El admin las asigna al azar
+  (primero completa los grupos de menos de 4, luego arma grupos nuevos) o las mueve a mano.
+  Lo estándar son 4 parejas, pero el admin puede dejar grupos de **3 o 5**.
+- **Todos** pueden ver grupos, tablas y fase final; **solo los admins** cambian datos.
 
 Es una página estática (HTML + JS, sin compilar) publicada con GitHub Pages. Los datos compartidos viven en
 **Firebase** (gratis). Sin Firebase configurado, la app corre en **modo demo** (datos solo en tu navegador).
@@ -38,19 +39,20 @@ Es una página estática (HTML + JS, sin compilar) publicada con GitHub Pages. L
 
 1. Comparte la URL; cada pareja se inscribe en **Inscribir pareja**.
 2. El sábado, en **Admin**, pulsa **▶ Start**. Se sortean los cuadros.
-3. En **Cuadros → Partidas por jugar**, el admin toca la pareja que **ganó** cada partida y confirma.
-4. Si llegan parejas tarde, se inscriben normalmente; en Admin aparece **Sortear cuadro adicional**.
-5. Cuando todos los cuadros tengan ganador, el admin sortea la **Final de campeones**.
+3. En **Grupos**, el admin escribe el puntaje de cada juego (0 a 40) y pulsa *Guardar*.
+4. Si llegan parejas tarde, se inscriben normalmente; en **Admin** se asignan al azar o se mueven a mano.
+5. Cuando todos los grupos tengan ganador, en **Admin** se sortea la **fase final** y los resultados se cargan en **Final**.
 
-Errores: *deshacer* (en una partida, mientras la siguiente no se haya jugado) o *Anular cuadro*
-(si el cuadro aún no tiene resultados; sus parejas vuelven a la lista de espera).
+Errores: ✕ junto a un resultado lo borra; *Deshacer sorteo de grupos* (mientras no haya resultados);
+*Anular sorteo de la fase final* (mientras no tenga resultados). Para probar sin tocar los datos reales,
+abre la URL con `?demo` al final.
 
 ## Archivos
 
 | Archivo | Qué hace |
 |---|---|
-| `bracket.js` | Lógica de eliminación doble (estructura, byes, avance, campeón) |
+| `tournament.js` | Lógica: grupos, calendario todos contra todos, tabla, fase final |
 | `store.js` | Datos: Firebase o modo demo (localStorage) |
 | `app.js` | Interfaz |
 | `firestore.rules` | Quién puede leer/escribir |
-| `test/bracket.test.mjs` | Simula miles de torneos de 1 a 64 parejas (`node test/bracket.test.mjs`) |
+| `test/tournament.test.mjs` | Pruebas de grupos, desempates y fase final (`node test/tournament.test.mjs`) |

@@ -2,25 +2,31 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
   <title>Campeonato de Cuarenta</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <h1><span class="logo">40</span> <span id="title">Campeonato de Cuarenta</span></h1>
-      <p id="status" class="status">Cargando…</p>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="bar">
+    <div class="wrap top">
+      <span class="logo">40</span>
+      <div>
+        <h1 id="title">Campeonato de Cuarenta</h1>
+        <p id="status" class="status">Cargando…</p>
+      </div>
     </div>
-    <nav class="wrap">
-      <button data-tab="cuadros">Cuadros</button>
-      <button data-tab="inscribir">Inscribir pareja</button>
+    <nav class="wrap seg">
+      <button data-tab="grupos">Grupos</button>
+      <button data-tab="final">Final</button>
+      <button data-tab="inscribir">Inscribir</button>
       <button data-tab="parejas">Parejas</button>
       <button data-tab="admin">Admin</button>
     </nav>
   </header>
-  <div id="demo" class="demo" hidden>Modo demo: los datos se guardan solo en este navegador. Configura Firebase para compartirlos (ver README).</div>
+  <div id="demo" class="demo wrap" hidden>Modo demo: los datos se guardan solo en este navegador.</div>
   <main id="view" class="wrap"></main>
   <div id="toast" class="toast"></div>
   <script type="module" src="app.js"></script>

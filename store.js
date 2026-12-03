@@ -1,48 +1,59 @@
 // Capa de datos: Firebase (real, compartido) o localStorage (modo demo).
+// Colección "brackets": documentos {kind: 'group', number, results, tiebreak} y {kind: 'knockout', seeds, results}.
+// La pertenencia a un grupo vive en teams/{id}.bracketId.
 import { firebaseConfig } from './firebase-config.js';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const DEFAULT_CONFIG = { name: 'Campeonato de Cuarenta', registrationOpen: true, started: false };
 
 export async function createStore() {
-  return firebaseConfig ? firebaseStore(firebaseConfig) : demoStore();
+  const demo = new URLSearchParams(location.search).has('demo');
+  return firebaseConfig && !demo ? firebaseStore(firebaseConfig) : demoStore();
 }
 
 // ---------- Modo demo ----------
 function demoStore() {
-  const KEY = 'cuarenta-demo-v1';
-  const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || { config: { name: 'Campeonato de Cuarenta', registrationOpen: true, started: false }, teams: [], brackets: [] };
+  const KEY = 'cuarenta-demo-v2';
+  const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || { config: { ...DEFAULT_CONFIG }, teams: [], brackets: [] };
   let data = load();
   let admin = false;
   const subs = new Set();
   const authSubs = new Set();
   const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); subs.forEach((cb) => cb(structuredClone(data))); };
   const id = () => Math.random().toString(36).slice(2, 10);
+  const bracket = (bid) => data.brackets.find((x) => x.id === bid);
   window.addEventListener('storage', (e) => { if (e.key === KEY) { data = load(); subs.forEach((cb) => cb(structuredClone(data))); } });
+  const authEmit = () => authSubs.forEach((cb) => cb({ user: admin ? { email: 'admin@demo' } : null, isAdmin: admin }));
 
   return {
     demo: true,
     subscribe(cb) { subs.add(cb); cb(structuredClone(data)); return () => subs.delete(cb); },
-    onAuth(cb) { authSubs.add(cb); cb({ user: admin ? { email: 'admin@demo' } : null, isAdmin: admin }); },
-    async login() { admin = true; authSubs.forEach((cb) => cb({ user: { email: 'admin@demo' }, isAdmin: true })); },
-    async logout() { admin = false; authSubs.forEach((cb) => cb({ user: null, isAdmin: false })); },
+    onAuth(cb) { authSubs.add(cb); authEmit(); },
+    async login() { admin = true; authEmit(); },
+    async logout() { admin = false; authEmit(); },
     async registerTeam(t) {
       if (data.config.registrationOpen === false) throw new Error('Las inscripciones están cerradas.');
       data.teams.push({ id: id(), ...t, bracketId: null, createdAt: Date.now() }); save();
     },
     async deleteTeam(teamId) { data.teams = data.teams.filter((t) => t.id !== teamId); save(); },
     async updateConfig(patch) { Object.assign(data.config, patch); save(); },
-    async createBracket(b, teamIds, configPatch) {
-      const bid = id();
-      data.brackets.push({ id: bid, ...b, results: {}, createdAt: Date.now() });
-      data.teams.forEach((t) => { if (teamIds.includes(t.id)) t.bracketId = bid; });
+    async createGroups(groups, configPatch) {
+      for (const g of groups) {
+        const bid = g.existingId || id();
+        if (!g.existingId) data.brackets.push({ id: bid, kind: 'group', number: g.number, results: {}, createdAt: Date.now() });
+        data.teams.forEach((t) => { if (g.teamIds.includes(t.id)) t.bracketId = bid; });
+      }
       if (configPatch) Object.assign(data.config, configPatch);
       save();
     },
-    async setResult(bracketId, matchId, winner) {
-      const b = data.brackets.find((x) => x.id === bracketId);
-      if (winner) b.results[matchId] = winner; else delete b.results[matchId];
+    async createKnockout(seeds) { data.brackets.push({ id: id(), kind: 'knockout', seeds, results: {}, createdAt: Date.now() }); save(); },
+    async moveTeam(teamId, groupId) { const t = data.teams.find((x) => x.id === teamId); t.bracketId = groupId; save(); },
+    async setScore(bracketId, key, score) {
+      const b = bracket(bracketId);
+      if (score) b.results[key] = score; else delete b.results[key];
       save();
     },
+    async updateBracket(bracketId, patch) { Object.assign(bracket(bracketId), patch); save(); },
     async deleteBracket(bracketId) {
       data.brackets = data.brackets.filter((b) => b.id !== bracketId);
       data.teams.forEach((t) => { if (t.bracketId === bracketId) t.bracketId = null; });
@@ -64,12 +75,14 @@ async function firebaseStore(config) {
   const db = fs.getFirestore(app);
   const auth = au.getAuth(app);
 
-  const state = { config: { name: 'Campeonato de Cuarenta', registrationOpen: true, started: false }, teams: [], brackets: [] };
+  const state = { config: { ...DEFAULT_CONFIG }, teams: [], brackets: [] };
   const subs = new Set();
   const emit = () => subs.forEach((cb) => cb(structuredClone(state)));
   const ts = (v) => (v && v.toMillis ? v.toMillis() : v || 0);
+  const tRef = (id) => fs.doc(db, 'teams', id);
+  const bRef = (id) => fs.doc(db, 'brackets', id);
 
-  fs.onSnapshot(fs.doc(db, 'config', 'main'), (s) => { if (s.exists()) state.config = { ...state.config, ...s.data() }; emit(); });
+  fs.onSnapshot(fs.doc(db, 'config', 'main'), (s) => { if (s.exists()) state.config = { ...DEFAULT_CONFIG, ...s.data() }; emit(); });
   fs.onSnapshot(fs.collection(db, 'teams'), (s) => { state.teams = s.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: ts(d.data().createdAt) })); emit(); });
   fs.onSnapshot(fs.collection(db, 'brackets'), (s) => { state.brackets = s.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: ts(d.data().createdAt) })); emit(); });
 
@@ -102,23 +115,30 @@ async function firebaseStore(config) {
     async registerTeam(t) {
       await fs.addDoc(fs.collection(db, 'teams'), { ...t, bracketId: null, createdAt: fs.serverTimestamp() });
     },
-    async deleteTeam(id) { await fs.deleteDoc(fs.doc(db, 'teams', id)); },
+    async deleteTeam(id) { await fs.deleteDoc(tRef(id)); },
     async updateConfig(patch) { await fs.setDoc(fs.doc(db, 'config', 'main'), patch, { merge: true }); },
-    async createBracket(b, teamIds, configPatch) {
+    async createGroups(groups, configPatch) {
       const batch = fs.writeBatch(db);
-      const ref = fs.doc(fs.collection(db, 'brackets'));
-      batch.set(ref, { ...b, results: {}, createdAt: fs.serverTimestamp() });
-      teamIds.forEach((id) => batch.update(fs.doc(db, 'teams', id), { bracketId: ref.id }));
+      for (const g of groups) {
+        const ref = g.existingId ? bRef(g.existingId) : fs.doc(fs.collection(db, 'brackets'));
+        if (!g.existingId) batch.set(ref, { kind: 'group', number: g.number, results: {}, createdAt: fs.serverTimestamp() });
+        g.teamIds.forEach((id) => batch.update(tRef(id), { bracketId: ref.id }));
+      }
       if (configPatch) batch.set(fs.doc(db, 'config', 'main'), configPatch, { merge: true });
       await batch.commit();
     },
-    async setResult(bracketId, matchId, winner) {
-      await fs.updateDoc(fs.doc(db, 'brackets', bracketId), { [`results.${matchId}`]: winner || fs.deleteField() });
+    async createKnockout(seeds) {
+      await fs.addDoc(fs.collection(db, 'brackets'), { kind: 'knockout', seeds, results: {}, createdAt: fs.serverTimestamp() });
     },
+    async moveTeam(teamId, groupId) { await fs.updateDoc(tRef(teamId), { bracketId: groupId }); },
+    async setScore(bracketId, key, score) {
+      await fs.updateDoc(bRef(bracketId), { [`results.${key}`]: score || fs.deleteField() });
+    },
+    async updateBracket(bracketId, patch) { await fs.updateDoc(bRef(bracketId), patch); },
     async deleteBracket(bracketId) {
       const batch = fs.writeBatch(db);
-      batch.delete(fs.doc(db, 'brackets', bracketId));
-      state.teams.filter((t) => t.bracketId === bracketId).forEach((t) => batch.update(fs.doc(db, 'teams', t.id), { bracketId: null }));
+      batch.delete(bRef(bracketId));
+      state.teams.filter((t) => t.bracketId === bracketId).forEach((t) => batch.update(tRef(t.id), { bracketId: null }));
       await batch.commit();
     },
     async addAdmin(email) { await fs.setDoc(fs.doc(db, 'admins', email.trim().toLowerCase()), { addedAt: fs.serverTimestamp() }); },
