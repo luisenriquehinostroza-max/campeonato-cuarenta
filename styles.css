@@ -44,7 +44,9 @@ body { background: #f5f7fb; }
 .top { display: flex; align-items: center; gap: 12px; }
 .logo { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; color: var(--q-red); border: 3px solid var(--q-blue);
   background: linear-gradient(160deg, #fff, #f1f1f1); box-shadow: 0 4px 14px rgba(0,0,0,.18), inset 0 -2px 0 rgba(0,0,0,.06); flex: none; }
-h1 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; font-weight: 800; width: fit-content;
+  background: linear-gradient(90deg, var(--q-blue) 0%, var(--q-blue-d) 35%, var(--q-red) 65%, var(--q-red-d) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
 .status { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
 
 /* Control segmentado */
