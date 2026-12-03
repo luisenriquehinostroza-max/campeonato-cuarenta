@@ -1,11 +1,11 @@
-// Pega aquí la configuración de tu proyecto de Firebase (ver README.md, paso 2).
-// Mientras esté vacío, la app funciona en MODO DEMO: los datos se guardan solo en tu navegador.
-export const firebaseConfig = null;
-
-// Ejemplo:
-// export const firebaseConfig = {
-//   apiKey: "AIza...",
-//   authDomain: "mi-campeonato.firebaseapp.com",
-//   projectId: "mi-campeonato",
-//   appId: "1:123:web:abc",
-// };
+// Configuración del proyecto de Firebase "Cuarenta-LH".
+// Estas claves no son secretas: la seguridad la dan las reglas de Firestore (firestore.rules).
+// Si se pone en null, la app vuelve a MODO DEMO (datos solo en el navegador).
+export const firebaseConfig = {
+  apiKey: "AIzaSyAvxP0TQhfRKSeuphAKxW_d2UsNpwed4Q4",
+  authDomain: "cuarenta-lh.firebaseapp.com",
+  projectId: "cuarenta-lh",
+  storageBucket: "cuarenta-lh.firebasestorage.app",
+  messagingSenderId: "595692380199",
+  appId: "1:595692380199:web:24f298e34ad6aa9542ee02",
+};
