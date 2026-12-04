@@ -317,7 +317,8 @@ function viewAdmin() {
 
   if (!store.demo) {
     html += `<section class="glass"><h2>Administradores</h2><ul id="admins" class="admins"><li class="muted">cargando…</li></ul>
-      <form id="addadmin" class="inline"><input type="email" name="email" placeholder="correo@gmail.com" required><button>Agregar</button></form></section>`;
+      <form id="addadmin" class="inline"><input type="email" name="email" placeholder="correo@gmail.com" required><button>Agregar</button></form></section>
+      <section class="glass"><h2>Reiniciar campeonato</h2><p class="muted small">Borra todas las parejas, grupos y resultados, y deja las inscripciones abiertas. Los administradores se conservan. No se puede deshacer.</p><button class="danger" id="reset">Borrar todos los datos</button></section>`;
   } else {
     html += `<section class="glass"><h2>Demo</h2><button id="seed">Agregar 10 parejas de prueba</button> <button class="danger" id="reset">Borrar todo</button></section>`;
   }
@@ -392,7 +393,13 @@ document.addEventListener('click', async (e) => {
     const names = ['Los Ases', 'Caída y Limpia', 'Los Perros', 'Ronda Fija', 'El Cuarenta', 'Los Treinta', 'Mesa 7', 'Carta Alta', 'Los Socios', 'Barrio Sur'];
     return run(async () => { for (const n of names) await store.registerTeam({ name: n + ' ' + Math.floor(Math.random() * 90 + 10), player1: 'Jugador A', player2: 'Jugador B' }); }, '10 parejas agregadas');
   }
-  if (t.id === 'reset') { if (confirm('¿Borrar todos los datos de la demo?')) return run(() => store.resetAll(), 'Demo reiniciada'); }
+  if (t.id === 'reset') {
+    if (store.demo) { if (confirm('¿Borrar todos los datos de la demo?')) return run(() => store.resetAll(), 'Demo reiniciada'); return; }
+    const n = data.teams.length;
+    if (!confirm(`¿Borrar las ${n} parejas, todos los grupos y resultados? No se puede deshacer.`)) return;
+    if (prompt('Para confirmar escribe BORRAR') !== 'BORRAR') return toast('No se borró nada.');
+    return run(() => store.resetAll(), 'Campeonato reiniciado');
+  }
 });
 
 document.addEventListener('change', (e) => {

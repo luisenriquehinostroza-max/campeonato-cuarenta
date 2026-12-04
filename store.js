@@ -144,6 +144,13 @@ async function firebaseStore(config) {
     async addAdmin(email) { await fs.setDoc(fs.doc(db, 'admins', email.trim().toLowerCase()), { addedAt: fs.serverTimestamp() }); },
     async listAdmins() { const s = await fs.getDocs(fs.collection(db, 'admins')); return s.docs.map((d) => d.id); },
     async removeAdmin(email) { await fs.deleteDoc(fs.doc(db, 'admins', email)); },
-    async resetAll() { throw new Error('Para borrar todo en modo real, usa la consola de Firebase.'); },
+    async resetAll() {
+      // Borra parejas, grupos y fase final; vuelve a "inscripciones abiertas, sin Start". Conserva admins y nombre.
+      const batch = fs.writeBatch(db);
+      state.teams.forEach((t) => batch.delete(tRef(t.id)));
+      state.brackets.forEach((b) => batch.delete(bRef(b.id)));
+      batch.set(fs.doc(db, 'config', 'main'), { started: false, registrationOpen: true }, { merge: true });
+      await batch.commit();
+    },
   };
 }
